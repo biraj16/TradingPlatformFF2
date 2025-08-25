@@ -40,22 +40,8 @@ namespace TradingConsole.Wpf.Services
             int finalConviction = ApplyTrendFilter(result, rawConviction);
             result.ConvictionScore = finalConviction;
 
-            // Determine the final, filtered drivers that make up the score for logging/notifications
-            if (finalConviction > 0)
-            {
-                result.BullishDrivers = allBullDrivers;
-                result.BearishDrivers = new List<string>();
-            }
-            else if (finalConviction < 0)
-            {
-                result.BearishDrivers = allBearDrivers;
-                result.BullishDrivers = new List<string>();
-            }
-            else // Score is 0
-            {
-                result.BullishDrivers.Clear();
-                result.BearishDrivers.Clear();
-            }
+            result.BullishDrivers = allBullDrivers;
+            result.BearishDrivers = allBearDrivers;
 
             if (_stateManager.CurrentMarketPhase == MarketPhase.Opening)
             {
