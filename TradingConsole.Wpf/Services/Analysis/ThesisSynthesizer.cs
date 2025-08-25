@@ -28,43 +28,59 @@ namespace TradingConsole.Wpf.Services
         {
             if (result.InstrumentGroup != "INDEX") return;
 
-            // The flow is now refactored to handle transitional states
-            // 1. Determine the base thesis (Trending vs. Balancing)
             MarketThesis baseThesis = UpdateIntradayThesis(result);
 
-            // 2. Calculate confluence, which may refine the thesis into a breakout attempt
-            var (bullDrivers, bearDrivers, conviction, isChoppy, finalThesis) = CalculateConfluenceScore(result, baseThesis);
-            result.MarketThesis = finalThesis; // Set the final, possibly refined, thesis
-            result.BullishDrivers = bullDrivers;
-            result.BearishDrivers = bearDrivers;
+            // This now returns all active factors, which we save immediately
+            var (allBullDrivers, allBearDrivers, rawConviction, isChoppy, finalThesis) = CalculateConfluenceScore(result, baseThesis);
+            result.AllBullishFactors = allBullDrivers; // Save the complete list for the UI
+            result.AllBearishFactors = allBearDrivers; // Save the complete list for the UI
+            result.MarketThesis = finalThesis;
+
+            // Filtering happens AFTER saving the raw data
+            int finalConviction = ApplyTrendFilter(result, rawConviction);
+            result.ConvictionScore = finalConviction;
+
+            // Determine the final, filtered drivers that make up the score for logging/notifications
+            if (finalConviction > 0)
+            {
+                result.BullishDrivers = allBullDrivers;
+                result.BearishDrivers = new List<string>();
+            }
+            else if (finalConviction < 0)
+            {
+                result.BearishDrivers = allBearDrivers;
+                result.BullishDrivers = new List<string>();
+            }
+            else // Score is 0
+            {
+                result.BullishDrivers.Clear();
+                result.BearishDrivers.Clear();
+            }
 
             if (_stateManager.CurrentMarketPhase == MarketPhase.Opening)
             {
-                conviction = (int)Math.Round(conviction * 0.5); // Reduce conviction by 50% during open
+                result.ConvictionScore = (int)Math.Round(result.ConvictionScore * 0.5);
             }
-
-            conviction = ApplyTrendFilter(result, conviction);
-            result.ConvictionScore = conviction;
 
             string playbook;
             if (isChoppy)
             {
                 playbook = "Choppy / Conflicting Signals";
-                result.MarketThesis = MarketThesis.Choppy; // Override thesis if choppy
+                result.MarketThesis = MarketThesis.Choppy;
             }
             else if (result.MarketThesis == MarketThesis.Bullish_Breakout_Attempt) playbook = "Bullish Breakout Attempt";
             else if (result.MarketThesis == MarketThesis.Bearish_Breakdown_Attempt) playbook = "Bearish Breakdown Attempt";
-            else if (conviction >= 7) playbook = "Strong Bullish Conviction";
-            else if (conviction >= 3) playbook = "Moderate Bullish Conviction";
-            else if (conviction <= -7) playbook = "Strong Bearish Conviction";
-            else if (conviction <= -3) playbook = "Moderate Bearish Conviction";
+            else if (result.ConvictionScore >= 7) playbook = "Strong Bullish Conviction";
+            else if (result.ConvictionScore >= 3) playbook = "Moderate Bullish Conviction";
+            else if (result.ConvictionScore <= -7) playbook = "Strong Bearish Conviction";
+            else if (result.ConvictionScore <= -3) playbook = "Moderate Bearish Conviction";
             else playbook = "Neutral / Observe";
 
             string newPrimarySignal = "Neutral";
             if (!isChoppy)
             {
-                if (conviction >= 3) newPrimarySignal = "Bullish";
-                else if (conviction <= -3) newPrimarySignal = "Bearish";
+                if (result.ConvictionScore >= 3) newPrimarySignal = "Bullish";
+                else if (result.ConvictionScore <= -3) newPrimarySignal = "Bearish";
             }
 
             string oldPrimarySignal = result.PrimarySignal;

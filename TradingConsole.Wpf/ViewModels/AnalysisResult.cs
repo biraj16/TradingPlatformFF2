@@ -11,6 +11,8 @@ namespace TradingConsole.Wpf.ViewModels
 {
     public class AnalysisResult : ObservableModel
     {
+        public List<string> AllBullishFactors { get; set; } = new List<string>();
+        public List<string> AllBearishFactors { get; set; } = new List<string>(); 
         private readonly Dictionary<string, DateTime> _signalLastChanged = new Dictionary<string, DateTime>();
 
         private void SetSignalProperty<T>(ref T backingStore, T value, [CallerMemberName] string propertyName = "")

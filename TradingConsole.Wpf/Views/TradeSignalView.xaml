@@ -15,32 +15,7 @@
 
         <DataTemplate x:Key="FactorDataTemplate">
             <Border BorderBrush="#FF444444" BorderThickness="0,0,0,1" Padding="8,10">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{Binding FactorName}" VerticalAlignment="Center" Foreground="LightGray"/>
-
-                    <TextBlock Grid.Column="1" Text="{Binding StabilityText}" FontStyle="Italic" Foreground="Gray" VerticalAlignment="Center" Margin="10,0"/>
-
-                    <TextBlock Grid.Column="2" Text="{Binding FactorValue}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="White"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Sentiment}" Value="Bullish">
-                                        <Setter Property="Foreground" Value="#FF4CAF50"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Sentiment}" Value="Bearish">
-                                        <Setter Property="Foreground" Value="#FFF44336"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Grid>
+                <TextBlock Text="{Binding}" VerticalAlignment="Center" Foreground="LightGray" TextWrapping="Wrap"/>
             </Border>
         </DataTemplate>
 
@@ -58,13 +33,13 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="15" DataContext="{Binding NiftyAnalysisResult}">
+    <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#FF2D2D30" CornerRadius="5" Padding="15" Margin="0,0,0,15">
+        <Border Grid.Row="0" DataContext="{Binding NiftyAnalysisResult}" Background="#FF2D2D30" CornerRadius="5" Padding="15" Margin="0,0,0,15">
             <StackPanel>
                 <TextBlock Text="{Binding Symbol}" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
@@ -189,7 +164,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="BULLISH FACTORS" FontWeight="Bold" FontSize="16" Foreground="#FF4CAF50" Background="#FF3E3E42" Padding="10" TextAlignment="Center"/>
-                        <ItemsControl ItemsSource="{Binding DataContext.BullishFactors, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        <ItemsControl ItemsSource="{Binding BullishFactors}"
                                       ItemTemplate="{StaticResource FactorDataTemplate}"/>
                     </StackPanel>
                 </ScrollViewer>
@@ -199,7 +174,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="BEARISH FACTORS" FontWeight="Bold" FontSize="16" Foreground="#FFF44336" Background="#FF3E3E42" Padding="10" TextAlignment="Center"/>
-                        <ItemsControl ItemsSource="{Binding DataContext.BearishFactors, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        <ItemsControl ItemsSource="{Binding BearishFactors}"
                                       ItemTemplate="{StaticResource FactorDataTemplate}"/>
                     </StackPanel>
                 </ScrollViewer>
